@@ -1,0 +1,29 @@
+name: Run the tests before deployment
+
+on:
+  workflow_run:
+    workflows: [Check for build failure]
+    types: [completed]
+
+jobs:
+  try-build:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    environment: CI/CD
+    steps:
+      - name: Download deployment image
+        uses: ishworkh/container-image-artifact-download@v2.0.0
+        with:
+          image: ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}
+          workflow: "Check for build failure"
+      - name: Download test image
+        uses: ishworkh/container-image-artifact-download@v2.0.0
+        with:
+          image: test-${{ vars.DOCKER_IMAGE_NAME }}
+          workflow: "Check for build failure"
+      - name: Run the tests
+        run: |
+          docker network create testNet
+          BACKEND_SHA=$(docker run -d --network testNet --name ${{ vars.DOCKER_IMAGE_NAME }} ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }})
+          docker run -it --network testNet test-${{ vars.DOCKER_IMAGE_NAME }}
+          docker stop ${BACKEND_SHA}

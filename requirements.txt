@@ -1,0 +1,4 @@
+fastapi[standard]
+joblib
+pydantic
+scikit-learn

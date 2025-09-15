@@ -1,0 +1,22 @@
+name: Check for build failure
+
+on: [push]
+
+jobs:
+  try-build:
+    runs-on: ubuntu-latest
+    environment: CI/CD
+    steps:
+      - uses: actions/checkout@v5
+      - name: Trying to build the deployment image
+        run: docker build --build-arg PORT=${{ vars.CONTAINER_EXPOSE_PORT }} -t ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }} .
+      - name: Trying to build the test image
+        run: docker build --build-arg BACKEND_CONTAINER_HOST=${{ vars.DOCKER_IMAGE_NAME }} --build-arg BACKEND_CONTAINER_PORT=${{ vars.CONTAINER_EXPOSE_PORT }} -t test-${{ vars.DOCKER_IMAGE_NAME }} -f tests/Dockerfile .
+      - name: Upload deployment image
+        uses: ishworkh/container-image-artifact-upload@v2.0.0
+        with:
+          image: ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}
+      - name: Upload test image
+        uses: ishworkh/container-image-artifact-upload@v2.0.0
+        with:
+          image: test-${{ vars.DOCKER_IMAGE_NAME }}
