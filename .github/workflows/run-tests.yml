@@ -6,7 +6,7 @@ on:
     types: [completed]
 
 jobs:
-  try-build:
+  run-tests:
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     environment: CI/CD
@@ -16,11 +16,13 @@ jobs:
         with:
           image: ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}
           workflow: "Check for build failure"
+          token: ${{ github.token }}
       - name: Download test image
         uses: ishworkh/container-image-artifact-download@v2.0.0
         with:
           image: test-${{ vars.DOCKER_IMAGE_NAME }}
           workflow: "Check for build failure"
+          token: ${{ github.token }}
       - name: Run the tests
         run: |
           docker network create testNet
