@@ -27,5 +27,5 @@ jobs:
         run: |
           docker network create testNet
           BACKEND_SHA=$(docker run -d --network testNet --name ${{ vars.DOCKER_IMAGE_NAME }} ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }})
-          docker run -it --network testNet test-${{ vars.DOCKER_IMAGE_NAME }}
+          docker run --network testNet test-${{ vars.DOCKER_IMAGE_NAME }}
           docker stop ${BACKEND_SHA}
